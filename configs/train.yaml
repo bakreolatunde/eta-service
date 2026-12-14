@@ -1,0 +1,6 @@
+# Placeholder: filled in during Week 3 (reproducible training).
+data:
+  path: data/
+split:
+  train_end: null
+  val_end: null
