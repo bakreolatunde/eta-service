@@ -23,12 +23,17 @@ make lint         # ruff
 
 ## Results
 
-Baseline MAE: _TBD (Week 1)_
+Baselines, scored on the validation month (Feb 2024). Train is Jan, test is Mar and untouched.
+
+| Baseline | MAE (s) |
+|---|---|
+| Global median | 474.6 |
+| Median by pickup zone and hour | 401.1 |
 
 ## Progress
 
 - [x] Week 0: setup
-- [ ] Week 1: baseline
+- [x] Week 1: baseline
 - [ ] Week 2: features + MLflow
 - [ ] Week 3: reproducible training
 - [ ] Week 4: serving
