@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "pre-commit"]
+geo = ["geopandas"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
