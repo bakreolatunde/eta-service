@@ -30,6 +30,20 @@ Baselines, scored on the validation month (Feb 2024). Train is Jan, test is Mar 
 | Global median | 474.6 |
 | Median by pickup zone and hour | 401.1 |
 
+
+
+## Results
+
+Scored on the validation month (Feb 2024). Train is Jan; test is Mar and untouched.
+
+| Model | MAE (s) | P90 abs error (s) |
+|---|---|---|
+| Global median | 474.6 | 1056.0 |
+| Median by pickup zone and hour | 401.1 | 881.0 |
+| **LightGBM v1** | **203.2** | **428.5** |
+
+![MLflow run comparison](docs/mlflow_runs.png)
+
 ## Progress
 
 - [x] Week 0: setup

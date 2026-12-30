@@ -1,8 +1,18 @@
 """Feature engineering shared by training and serving."""
 
 import numpy as np
+import pandas as pd
 
 EARTH_RADIUS_KM = 6371.0088
+ZONE_DTYPE = pd.CategoricalDtype(categories=range(1, 266))  # same codes in training and serving
+FEATURE_COLUMNS = [
+    "PULocationID",
+    "DOLocationID",
+    "zone_dist_km",
+    "hour",
+    "day_of_week",
+    "is_weekend",
+]
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -29,3 +39,15 @@ def add_zone_distance(df, centroids):
         out["DOLocationID"].map(lon),
     )
     return out
+
+
+def build_features(df, centroids):
+    """Turn raw trips (pickup time, pickup zone, dropoff zone) into model inputs."""
+    out = add_zone_distance(df, centroids)
+    pickup = out["tpep_pickup_datetime"]
+    out["hour"] = pickup.dt.hour
+    out["day_of_week"] = pickup.dt.dayofweek
+    out["is_weekend"] = (out["day_of_week"] >= 5).astype(int)
+    for col in ("PULocationID", "DOLocationID"):
+        out[col] = out[col].astype(ZONE_DTYPE)
+    return out[FEATURE_COLUMNS]

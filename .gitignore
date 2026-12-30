@@ -10,3 +10,4 @@ mlartifacts/
 data/*
 !data/.gitkeep
 .env
+mlflow.db
