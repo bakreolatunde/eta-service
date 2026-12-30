@@ -44,11 +44,15 @@ Scored on the validation month (Feb 2024). Train is Jan; test is Mar and untouch
 
 ![MLflow run comparison](docs/mlflow_runs.png)
 
+
+**Experiment: route history.** Adding each route's median January duration moved MAE from 203.2 s to 202.9 s.
+I left it out, since the gain doesn't justify serving an extra lookup table.
+
 ## Progress
 
 - [x] Week 0: setup
 - [x] Week 1: baseline
-- [ ] Week 2: features + MLflow
+- [x] Week 2: features + MLflow
 - [ ] Week 3: reproducible training
 - [ ] Week 4: serving
 - [ ] Week 5: deploy + CI/CD
