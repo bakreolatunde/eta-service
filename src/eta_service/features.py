@@ -11,7 +11,6 @@ FEATURE_COLUMNS = [
     "zone_dist_km",
     "hour",
     "day_of_week",
-    "is_weekend",
 ]
 
 
@@ -47,7 +46,6 @@ def build_features(df, centroids):
     pickup = out["tpep_pickup_datetime"]
     out["hour"] = pickup.dt.hour
     out["day_of_week"] = pickup.dt.dayofweek
-    out["is_weekend"] = (out["day_of_week"] >= 5).astype(int)
     for col in ("PULocationID", "DOLocationID"):
         out[col] = out[col].astype(ZONE_DTYPE)
     return out[FEATURE_COLUMNS]

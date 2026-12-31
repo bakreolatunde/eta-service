@@ -1,6 +1,19 @@
-# Placeholder: filled in during Week 3 (reproducible training).
 data:
-  path: data/
-split:
-  train_end: null
-  val_end: null
+  raw_dir: data/raw
+  year: 2024
+split:  # month numbers; the test month is never loaded during training
+  train: 1
+  val: 2
+mlflow:
+  tracking_db: mlflow.db
+  experiment: eta-prediction
+  run_name: lightgbm-config
+model:
+  objective: mae
+  n_estimators: 150
+  learning_rate: 0.1
+  num_leaves: 127
+  min_child_samples: 100
+  random_state: 42
+training:
+  early_stopping_rounds: 30

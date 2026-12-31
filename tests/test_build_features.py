@@ -14,5 +14,5 @@ def test_build_features():
     )
     out = build_features(trips, centroids)
     assert list(out.columns) == FEATURE_COLUMNS
-    assert out.loc[0, ["hour", "day_of_week", "is_weekend"]].tolist() == [14, 5, 1]
+    assert out.loc[0, ["hour", "day_of_week"]].tolist() == [14, 5]
     assert list(out["PULocationID"].cat.categories) == list(range(1, 266))

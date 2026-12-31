@@ -14,9 +14,9 @@ def load_clean_month(raw_dir, year: int, month: int):
     return clean_trips(pd.read_parquet(path), year, month)
 
 
-def load_splits(raw_dir, year: int = 2024):
+def load_splits(raw_dir, year: int = 2024, months: dict = SPLIT_MONTHS):
     """Return ({split: cleaned df}, {split: cleaning report}). Time-based, never random."""
     splits, reports = {}, {}
-    for name, month in SPLIT_MONTHS.items():
+    for name, month in months.items():
         splits[name], reports[name] = load_clean_month(raw_dir, year, month)
     return splits, reports
