@@ -39,7 +39,10 @@ def main(config_path=DEFAULT_CONFIG):
     mlflow.set_experiment(config["mlflow"]["experiment"])
 
     splits, _ = load_splits(
-        ROOT / config["data"]["raw_dir"], config["data"]["year"], config["split"]
+        ROOT / config["data"]["raw_dir"],
+        config["data"]["year"],
+        config["split"],
+        config["validation"],
     )
     train, val = splits["train"], splits["val"]
     y_train, y_val = train["duration_s"], val["duration_s"]

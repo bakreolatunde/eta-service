@@ -17,3 +17,6 @@ model:
   random_state: 42
 training:
   early_stopping_rounds: 30
+validation:
+  min_rows: 1000000
+  max_drop_fraction: 0.10  # you currently drop about 3.5%
