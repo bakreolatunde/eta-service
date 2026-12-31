@@ -11,3 +11,4 @@ data/*
 !data/.gitkeep
 .env
 mlflow.db
+model/
