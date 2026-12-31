@@ -18,7 +18,8 @@ dependencies = [
     "uvicorn[standard]",
     "pydantic",
     "pyyaml",
-    "pandera[pandas]"
+    "pandera[pandas]",
+    "matplotlib"
 ]
 
 [project.optional-dependencies]
