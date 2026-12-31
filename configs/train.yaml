@@ -5,6 +5,7 @@ split:  # month numbers; the test month is never loaded during training
   train: 1
   val: 2
 mlflow:
+  model_name: eta-lightbgm
   tracking_db: mlflow.db
   experiment: eta-prediction
   run_name: lightgbm-config

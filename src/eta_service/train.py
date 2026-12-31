@@ -8,6 +8,7 @@ import argparse
 import lightgbm as lgb
 import mlflow
 import mlflow.lightgbm
+from mlflow import MlflowClient
 
 from eta_service.baselines import (
     fit_global_median,
@@ -17,6 +18,7 @@ from eta_service.baselines import (
 from eta_service.config import DEFAULT_CONFIG, ROOT, load_config
 from eta_service.data import load_splits
 from eta_service.features import FEATURE_COLUMNS, build_features
+from eta_service.registry import promote_if_better
 from eta_service.zones import load_zone_centroids
 
 PARAMS = load_config()["model"]  # also used by experiment_route.py
@@ -72,10 +74,15 @@ def main(config_path=DEFAULT_CONFIG):
         mlflow.log_param("features", ",".join(FEATURE_COLUMNS))
         mlflow.log_param("best_iteration", model.best_iteration_)
         mlflow.log_dict(config, "train_config.json")
-        log_run("lightgbm", evaluate(y_val, model.predict(X_val)))
+        metrics = evaluate(y_val, model.predict(X_val))
+        log_run("lightgbm", metrics)
         gain = model.booster_.feature_importance(importance_type="gain")
         mlflow.log_dict(dict(zip(FEATURE_COLUMNS, gain.tolist())), "feature_importance.json")
-        mlflow.lightgbm.log_model(model.booster_, name="model")
+        name = config["mlflow"]["model_name"]
+        info = mlflow.lightgbm.log_model(model.booster_, name="model", registered_model_name=name)
+        version = info.registered_model_version
+        promoted = promote_if_better(MlflowClient(), name, version, metrics["val_mae"])
+        print(f"registered {name} v{version}; new champion: {promoted}")
 
 
 if __name__ == "__main__":

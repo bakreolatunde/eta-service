@@ -45,7 +45,7 @@ def build_features(df, centroids):
     out = add_zone_distance(df, centroids)
     pickup = out["tpep_pickup_datetime"]
     out["hour"] = pickup.dt.hour
-    out["day_of_week"] = pickup.dt.dayofweek
+    out["day_of_week"] = pickup.dt.day_of_week
     for col in ("PULocationID", "DOLocationID"):
         out[col] = out[col].astype(ZONE_DTYPE)
     return out[FEATURE_COLUMNS]
