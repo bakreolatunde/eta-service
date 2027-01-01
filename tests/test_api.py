@@ -43,6 +43,7 @@ def test_predict_returns_eta_and_logs_it(client, tmp_path):
     response = client.post("/predict", json=TRIP)
     assert response.status_code == 200
     assert response.json()["eta_seconds"] > 0
+    client.app.state.log.flush()  # the write happens in the background
     db = sqlite3.connect(tmp_path / "log.db")
     assert db.execute("SELECT COUNT(*) FROM predictions").fetchone()[0] == 1
     db.close()

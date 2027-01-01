@@ -5,8 +5,7 @@ Run from the project root:  uvicorn eta_service.serve:app --reload
 
 import json
 import os
-import sqlite3
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from pydantic import BaseModel, Field, NaiveDatetime
 
 from eta_service.config import ROOT
 from eta_service.features import build_features
+from eta_service.prediction_log import PredictionLog
 from eta_service.zones import CENTROIDS_PATH, load_zone_centroids
 
 
@@ -31,29 +31,6 @@ class Prediction(BaseModel):
     model_version: str
 
 
-def init_log(path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(path)) as db, db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS predictions ("
-            "requested_at TEXT, pickup_datetime TEXT, pickup_zone INTEGER, "
-            "dropoff_zone INTEGER, eta_seconds REAL, model_version TEXT)"
-        )
-
-
-def log_prediction(path: Path, trip: TripRequest, result: Prediction) -> None:
-    row = (
-        datetime.now(UTC).isoformat(),
-        trip.pickup_datetime.isoformat(),
-        trip.pickup_zone,
-        trip.dropoff_zone,
-        result.eta_seconds,
-        result.model_version,
-    )
-    with closing(sqlite3.connect(path)) as db, db:
-        db.execute("INSERT INTO predictions VALUES (?, ?, ?, ?, ?, ?)", row)
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load everything once at startup, not on every request."""
@@ -61,9 +38,10 @@ async def lifespan(app: FastAPI):
     app.state.model = lgb.Booster(model_file=str(model_dir / "model.txt"))
     app.state.metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
     app.state.centroids = load_zone_centroids(os.getenv("ETA_CENTROIDS", CENTROIDS_PATH))
-    app.state.log_db = Path(os.getenv("ETA_LOG_DB", ROOT / "data" / "predictions.db"))
-    init_log(app.state.log_db)
+    log_db = Path(os.getenv("ETA_LOG_DB", ROOT / "data" / "predictions.db"))
+    app.state.log = PredictionLog(log_db)
     yield
+    app.state.log.close()  # save anything still queued before shutting down
 
 
 app = FastAPI(title="ETA Prediction Service", lifespan=lifespan)
@@ -89,7 +67,18 @@ def predict(trip: TripRequest, request: Request) -> Prediction:
             "DOLocationID": [trip.dropoff_zone],
         }
     )
-    eta = float(state.model.predict(build_features(row, state.centroids))[0])
+    features = build_features(row, state.centroids)
+    # One thread per request: concurrent requests then don't fight over CPU cores
+    eta = float(state.model.predict(features, num_threads=1)[0])
     result = Prediction(eta_seconds=round(eta, 1), model_version=state.metadata["version"])
-    log_prediction(state.log_db, trip, result)
+    state.log.add(
+        (
+            datetime.now(UTC).isoformat(),
+            trip.pickup_datetime.isoformat(),
+            trip.pickup_zone,
+            trip.dropoff_zone,
+            result.eta_seconds,
+            result.model_version,
+        )
+    )
     return result

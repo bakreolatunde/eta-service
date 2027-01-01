@@ -58,12 +58,26 @@ I left it out, since the gain doesn't justify serving an extra lookup table.
 
 Full breakdown: [reports/evaluation.md](reports/evaluation.md)
 
+## Performance
+
+Load test: 1,000 identical requests, concurrency 10, Docker on a Windows laptop.
+
+| Log write strategy | p50 (ms) | p95 (ms) | p99 (ms) | Requests/s |
+|---|---|---|---|---|
+| Write inside each request | 73.4 | 851.3 | 2062.2 | 50 |
+| + SQLite WAL mode | 36.5 | 846.7 | 2177.5 | 60 |
+| **Background writer thread** | **56.0** | **74.5** | **125.0** | **173** |
+
+Switching logging off showed that the SQLite write caused the slow tail. WAL mode did not fix it,
+so requests now queue rows for a single writer thread. Trade-off: rows still queued are lost
+if the service crashes.
+
 ## Progress
 
 - [x] Week 0: setup
 - [x] Week 1: baseline
 - [x] Week 2: features + MLflow
 - [x] Week 3: reproducible training
-- [ ] Week 4: serving
+- [x] Week 4: serving
 - [ ] Week 5: deploy + CI/CD
 - [ ] Week 6: monitoring + write-up
